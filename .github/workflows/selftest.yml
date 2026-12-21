@@ -1,0 +1,42 @@
+---
+name: self-test
+
+# Trigger the workflow on push or pull request
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+
+jobs:
+  fetch-simple:
+    runs-on: windows-latest
+    steps:
+      - name: Fetch ASIO
+        id: asio
+        uses: umlaeute/download-asiosdk@main
+      - name: validate
+        shell: bash
+        run: |
+          find . -type f
+          echo "ASIOINCLUDE: ${{ steps.asio.outputs.include-directory }}"
+          find "${{ steps.asio.outputs.include-directory }}" -type f
+  fetch-space:
+    runs-on: windows-latest
+    steps:
+      - name: Populate Spacedir
+        shell: bash
+        run: |
+          mkdir -p "Space Directory"
+          touch "Space Directory/delme.txt"
+      - name: Fetch ASIO
+        id: asio
+        uses: umlaeute/download-asiosdk@main
+        with:
+          output-directory: 'Space Directory'
+      - name: validate
+        shell: bash
+        run: |
+          find . -type f
+          echo "ASIOINCLUDE: ${{ steps.asio.outputs.include-directory }}"
+          find "${{ steps.asio.outputs.include-directory }}" -type f
