@@ -1,0 +1,28 @@
+---
+name: 'Install ASIO SDK'
+description: "Fetch and extract Steinberg's ASIO SDK"
+inputs:
+  version:
+    description: 'ASIO SDK version to fetch and get'
+    required: true
+    default: 'latest'
+  output-directory:
+    description: 'where to install files to'
+    required: true
+    default: 'ASIOSDK'
+outputs:
+  include-directory:
+    description: "Base include directory for your project"
+    value: ${{ inputs.output-directory }}
+runs:
+  using: "composite"
+  steps:
+    - name: Set GitHub Path
+      run: echo "$GITHUB_ACTION_PATH" >> $GITHUB_PATH
+      shell: bash
+      env:
+        GITHUB_ACTION_PATH: ${{ github.action_path }}
+    - name: Fetch ASIO SDK
+      id: get-url
+      shell: bash
+      run: fetch-asio-sdk.sh "${{ inputs.version }}" "${{ inputs.output-directory }}"
